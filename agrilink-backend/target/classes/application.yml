@@ -1,0 +1,21 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: agrilink-backend
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/agrilink
+      auto-index-creation: true
+  main:
+    web-application-type: reactive
+
+jwt:
+  secret: agrilink-super-secret-key-for-jwt-signing-must-be-at-least-256-bits-long
+  expiration: 86400000  # 24 hours in ms
+
+logging:
+  level:
+    com.agrilink: DEBUG
+    org.springframework.security: DEBUG
