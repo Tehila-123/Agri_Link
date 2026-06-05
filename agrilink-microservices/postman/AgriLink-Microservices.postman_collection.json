@@ -1,0 +1,706 @@
+{
+  "info": {
+    "name": "AgriLink Microservices — Endpoint Tests",
+    "description": "Tests for auth-service, product-service, and order-service through the API Gateway.\n\nRun order:\n1. Auth — Register Farmer\n2. Auth — Register Buyer\n3. Auth — Login Farmer\n4. Auth — Login Buyer\n5. Product — Create Product (Farmer)\n6. Product — Get All Products\n7. Product — Get Product By ID\n8. Product — Search by Category\n9. Product — Update Product\n10. Order — Place Order (Buyer)\n11. Order — Get Buyer Orders\n12. Order — Get Farmer Orders\n13. Order — Update Status\n14. Error cases",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",    "value": "http://localhost:8080", "type": "string" },
+    { "key": "farmerToken","value": "", "type": "string" },
+    { "key": "buyerToken", "value": "", "type": "string" },
+    { "key": "farmerId",   "value": "", "type": "string" },
+    { "key": "buyerId",    "value": "", "type": "string" },
+    { "key": "productId",  "value": "", "type": "string" },
+    { "key": "orderId",    "value": "", "type": "string" }
+  ],
+  "item": [
+
+    {
+      "name": "1. Auth Service",
+      "item": [
+
+        {
+          "name": "1.1 Register Farmer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Response has token', () => pm.expect(body.token).to.be.a('string'));",
+                  "pm.test('Role is FARMER', () => pm.expect(body.role).to.eql('FARMER'));",
+                  "pm.collectionVariables.set('farmerToken', body.token);",
+                  "pm.collectionVariables.set('farmerId', body.id);",
+                  "console.log('Farmer token saved:', body.token.substring(0,20) + '...');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Farmer\",\n  \"email\": \"jane.farmer@agrilink.test\",\n  \"password\": \"farmer123\",\n  \"role\": \"FARMER\",\n  \"phone\": \"+1-555-1001\",\n  \"location\": \"Nairobi, Kenya\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.2 Register Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Role is BUYER', () => pm.expect(body.role).to.eql('BUYER'));",
+                  "pm.collectionVariables.set('buyerToken', body.token);",
+                  "pm.collectionVariables.set('buyerId', body.id);",
+                  "console.log('Buyer token saved:', body.token.substring(0,20) + '...');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Bob Buyer\",\n  \"email\": \"bob.buyer@agrilink.test\",\n  \"password\": \"buyer123\",\n  \"role\": \"BUYER\",\n  \"phone\": \"+1-555-2002\",\n  \"location\": \"Mombasa, Kenya\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.3 Login Farmer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Token received', () => pm.expect(body.token).to.be.a('string'));",
+                  "pm.test('Correct email', () => pm.expect(body.email).to.eql('jane.farmer@agrilink.test'));",
+                  "pm.collectionVariables.set('farmerToken', body.token);",
+                  "pm.collectionVariables.set('farmerId', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.farmer@agrilink.test\",\n  \"password\": \"farmer123\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.4 Login Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('buyerToken', body.token);",
+                  "pm.collectionVariables.set('buyerId', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob.buyer@agrilink.test\",\n  \"password\": \"buyer123\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.5 Login — wrong password (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error message present', () => pm.expect(body.error).to.include('credentials'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.farmer@agrilink.test\",\n  \"password\": \"wrongpassword\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.6 Register — duplicate email (expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('Duplicate email error', () => pm.expect(body.error).to.include('already registered'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Again\",\n  \"email\": \"jane.farmer@agrilink.test\",\n  \"password\": \"farmer123\",\n  \"role\": \"FARMER\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "1.7 Register — missing password (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"No Password\",\n  \"email\": \"nopass@test.com\",\n  \"role\": \"BUYER\"\n}"
+            }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "2. Product Service",
+      "item": [
+
+        {
+          "name": "2.1 Create Product (Farmer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Product has ID', () => pm.expect(body.id).to.be.a('string'));",
+                  "pm.test('Product name correct', () => pm.expect(body.name).to.eql('Organic Tomatoes'));",
+                  "pm.test('Active is true', () => pm.expect(body.active).to.be.true);",
+                  "pm.collectionVariables.set('productId', body.id);",
+                  "console.log('Product ID saved:', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",   "value": "application/json" },
+              { "key": "Authorization",  "value": "Bearer {{farmerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Organic Tomatoes\",\n  \"description\": \"Fresh organic tomatoes from Nairobi farms\",\n  \"category\": \"Vegetables\",\n  \"price\": 2.50,\n  \"quantity\": 500,\n  \"unit\": \"kg\",\n  \"location\": \"Nairobi, Kenya\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2.2 Get All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Response is array', () => pm.expect(body).to.be.an('array'));",
+                  "pm.test('At least one product exists', () => pm.expect(body.length).to.be.at.least(1));",
+                  "pm.test('First product has id and price', () => {",
+                  "  pm.expect(body[0].id).to.be.a('string');",
+                  "  pm.expect(body[0].price).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] }
+          }
+        },
+
+        {
+          "name": "2.3 Get Product By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Correct product returned', () => pm.expect(body.id).to.eql(pm.collectionVariables.get('productId')));",
+                  "pm.test('Name is Organic Tomatoes', () => pm.expect(body.name).to.eql('Organic Tomatoes'));",
+                  "pm.test('Category is Vegetables', () => pm.expect(body.category).to.eql('Vegetables'));",
+                  "pm.test('Quantity is 500', () => pm.expect(body.quantity).to.eql(500));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] }
+          }
+        },
+
+        {
+          "name": "2.4 Search by Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('All results are Vegetables', () => {",
+                  "  body.forEach(p => pm.expect(p.category).to.eql('Vegetables'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products/search?category=Vegetables",
+              "host": ["{{baseUrl}}"], "path": ["api","products","search"],
+              "query": [{ "key": "category", "value": "Vegetables" }]
+            }
+          }
+        },
+
+        {
+          "name": "2.5 Search by Text",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Results contain tomato', () => {",
+                  "  body.forEach(p => pm.expect(p.name.toLowerCase()).to.include('tomato'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products/search?query=tomato",
+              "host": ["{{baseUrl}}"], "path": ["api","products","search"],
+              "query": [{ "key": "query", "value": "tomato" }]
+            }
+          }
+        },
+
+        {
+          "name": "2.6 Get Farmer Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('All products belong to this farmer', () => {",
+                  "  const farmerId = pm.collectionVariables.get('farmerId');",
+                  "  body.forEach(p => pm.expect(p.farmerId).to.eql(farmerId));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/products/farmer/{{farmerId}}", "host": ["{{baseUrl}}"], "path": ["api","products","farmer","{{farmerId}}"] }
+          }
+        },
+
+        {
+          "name": "2.7 Update Product (Farmer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Price updated to 3.00', () => pm.expect(body.price).to.eql(3.00));",
+                  "pm.test('Quantity updated to 450', () => pm.expect(body.quantity).to.eql(450));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Organic Tomatoes\",\n  \"description\": \"Premium organic tomatoes\",\n  \"category\": \"Vegetables\",\n  \"price\": 3.00,\n  \"quantity\": 450,\n  \"unit\": \"kg\",\n  \"location\": \"Nairobi, Kenya\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2.8 Create Product — No token (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No Auth Product\",\n  \"category\": \"Fruits\",\n  \"price\": 1.00,\n  \"quantity\": 10,\n  \"location\": \"Test\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2.9 Get Product — Invalid ID (expect 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error says not found', () => pm.expect(body.error).to.include('not found'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/nonexistent-id-xyz", "host": ["{{baseUrl}}"], "path": ["api","products","nonexistent-id-xyz"] }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "3. Order Service",
+      "item": [
+
+        {
+          "name": "3.1 Place Order (Buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Order has ID', () => pm.expect(body.id).to.be.a('string'));",
+                  "pm.test('Status is PENDING', () => pm.expect(body.status).to.eql('PENDING'));",
+                  "pm.test('Total amount correct', () => pm.expect(body.totalAmount).to.eql(30.0));",
+                  "pm.test('Product linked', () => pm.expect(body.productId).to.eql(pm.collectionVariables.get('productId')));",
+                  "pm.collectionVariables.set('orderId', body.id);",
+                  "console.log('Order ID saved:', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 10,\n  \"deliveryAddress\": \"456 Market Street, Mombasa\",\n  \"notes\": \"Please deliver before noon\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3.2 Get Buyer Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Response is array', () => pm.expect(body).to.be.an('array'));",
+                  "pm.test('At least one order exists', () => pm.expect(body.length).to.be.at.least(1));",
+                  "pm.test('First order has PENDING status', () => pm.expect(body[0].status).to.eql('PENDING'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/buyer", "host": ["{{baseUrl}}"], "path": ["api","orders","buyer"] }
+          }
+        },
+
+        {
+          "name": "3.3 Get Farmer Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Farmer can see orders', () => pm.expect(body).to.be.an('array'));",
+                  "pm.test('Order belongs to this farmer', () => {",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0].farmerId).to.eql(pm.collectionVariables.get('farmerId'));",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/farmer", "host": ["{{baseUrl}}"], "path": ["api","orders","farmer"] }
+          }
+        },
+
+        {
+          "name": "3.4 Update Order Status to CONFIRMED (Farmer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Status changed to CONFIRMED', () => pm.expect(body.status).to.eql('CONFIRMED'));",
+                  "pm.test('Same order ID', () => pm.expect(body.id).to.eql(pm.collectionVariables.get('orderId')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status?status=CONFIRMED",
+              "host": ["{{baseUrl}}"], "path": ["api","orders","{{orderId}}","status"],
+              "query": [{ "key": "status", "value": "CONFIRMED" }]
+            }
+          }
+        },
+
+        {
+          "name": "3.5 Update Order Status to SHIPPED (Farmer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Status changed to SHIPPED', () => pm.expect(body.status).to.eql('SHIPPED'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status?status=SHIPPED",
+              "host": ["{{baseUrl}}"], "path": ["api","orders","{{orderId}}","status"],
+              "query": [{ "key": "status", "value": "SHIPPED" }]
+            }
+          }
+        },
+
+        {
+          "name": "3.6 Place Order — Farmer token (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Farmers cannot place orders — status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 5,\n  \"deliveryAddress\": \"Farm Street\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3.7 Place Order — No token (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('No auth token — status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 5,\n  \"deliveryAddress\": \"Test Street\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3.8 Place Order — Missing fields (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Validation error — status 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error message present', () => pm.expect(body.error).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api","orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3.9 Delete Product (cleanup) — Farmer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product soft-deleted — status 204', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] }
+          }
+        }
+
+      ]
+    }
+
+  ]
+}

@@ -1,0 +1,10 @@
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\ProductServiceApplication.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\config\OpenApiConfig.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\controller\ProductController.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\model\Product.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\event\ProductEventPublisher.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\service\ProductService.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\config\SecurityConfig.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\exception\GlobalExceptionHandler.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\dto\ProductRequest.java
+C:\Users\HP\Downloads\Folders\Documents\CODES\Lectures\JAVA\AgriLink\agrilink-microservices\product-service\src\main\java\com\agrilink\product\repository\ProductRepository.java

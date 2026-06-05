@@ -1,0 +1,13 @@
+com\agrilink\auth\dto\AuthResponse$AuthResponseBuilder.class
+com\agrilink\auth\AuthServiceApplication.class
+com\agrilink\auth\controller\AuthController.class
+com\agrilink\auth\service\AuthService.class
+com\agrilink\auth\dto\RegisterRequest.class
+com\agrilink\auth\model\User$UserBuilder.class
+com\agrilink\auth\security\JwtUtil.class
+com\agrilink\auth\model\User$Role.class
+com\agrilink\auth\config\SecurityConfig.class
+com\agrilink\auth\repository\UserRepository.class
+com\agrilink\auth\model\User.class
+com\agrilink\auth\dto\AuthResponse.class
+com\agrilink\auth\dto\LoginRequest.class

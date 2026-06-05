@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.agrilink.product.service.ProductServiceTest
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.521 s -- in com.agrilink.product.service.ProductServiceTest
